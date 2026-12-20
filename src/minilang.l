@@ -62,10 +62,13 @@ LETRA    [A-Za-z]
 
 {LETRA}({LETRA}|{DIGITO}|_)*  { yylval.texto = copiar(yytext); return ID; }
 {DIGITO}+("."{DIGITO}+)?    { yylval.texto = copiar(yytext); return NUM; }
-    /* COMPLETAR: cadenas entre comillas dobles en una sola línea (token CAD, con las comillas en el texto)
-       y una cadena sin cerrar:  reportar("léxico", yylineno, "cadena sin cerrar"); */
 
-\"[^"\n]* {
+\"([^"\\\n]|\\.)*\" {
+    yylval.texto = copiar(yytext);
+    return CAD;
+}
+
+\"([^"\\\n]|\\.)*\\? {
     reportar("léxico", yylineno, "cadena sin cerrar");
 }
 
