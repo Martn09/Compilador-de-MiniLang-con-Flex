@@ -64,7 +64,7 @@ de los caracteres que siguen.
 
 ChatGPT como herramienta de apoyo para la comprensión del código y fuente secundaria de consulta.
 
-## Martín Eduardo Roca Mena
+## Martín Roca
 
 ### Actividades realizadas
 
