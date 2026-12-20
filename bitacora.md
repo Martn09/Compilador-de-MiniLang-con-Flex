@@ -63,3 +63,24 @@ de los caracteres que siguen.
 ### Uso de IA
 
 ChatGPT como herramienta de apoyo para la comprensión del código y fuente secundaria de consulta.
+
+## Martín Eduardo Roca Mena
+
+### Actividades realizadas
+
+- Verificación de la integración entre el analizador léxico y el sintáctico.
+- Reconocimiento de cadenas y comentarios multilínea.
+- Ajuste mínimo para aceptar la sentencia de impresión en el analizador sintáctico.
+
+### Resultados
+
+La prueba de errores léxicos dejó de detenerse en la sentencia de impresión y reportó los dos errores esperados en las líneas 1 y 3.
+
+### Commits
+
+- `27b0fd6`: Actualización del analizador léxico.
+- `80c30e1`: Ajuste en el analizador sintáctico.
+
+### Uso de IA
+
+Gemini como apoyo para revisar la integración entre Flex y Bison y los ajustes realizados.
