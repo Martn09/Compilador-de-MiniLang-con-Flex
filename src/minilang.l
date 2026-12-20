@@ -8,8 +8,10 @@
 #include "ast.h"
 #include "minilang.tab.h"
 #define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
+static int linea_comentario = 0;
 %}
 %option noyywrap nounput noinput yylineno
+%x COMENTARIO
 
 DIGITO   [0-9]
 LETRA    [A-Za-z]
@@ -17,6 +19,13 @@ LETRA    [A-Za-z]
 %%
 [ \t\r\n]+                  ;                       /* espacios y saltos de línea */
 "//".*                      ;                       /* comentario hasta el fin de la línea */
+
+"/*"                        { linea_comentario = yylineno; BEGIN(COMENTARIO); }
+<COMENTARIO>"*/"            { BEGIN(INITIAL); }
+<COMENTARIO>\n              ;
+<COMENTARIO>[^*\n]+         ;
+<COMENTARIO>"*"             ;
+<COMENTARIO><<EOF>>         { reportar("léxico", linea_comentario, "comentario sin cerrar"); BEGIN(INITIAL); return 0; }
 
 "entero"                    { yylval.texto = copiar(yytext); return TIPO; }
 "real"                      { yylval.texto = copiar(yytext); return TIPO; }
@@ -38,8 +47,9 @@ LETRA    [A-Za-z]
 
 {LETRA}({LETRA}|{DIGITO}|_)*  { yylval.texto = copiar(yytext); return ID; }
 {DIGITO}+("."{DIGITO}+)?    { yylval.texto = copiar(yytext); return NUM; }
-    /* COMPLETAR: cadenas entre comillas dobles en una sola línea (token CAD, con las comillas en el texto)
-       y una cadena sin cerrar:  reportar("léxico", yylineno, "cadena sin cerrar"); */
+
+\"([^"\\\n]|\\.)*\"         { yylval.texto = copiar(yytext); return CAD; }
+\"([^"\\\n]|\\.)*\\?        { reportar("léxico", yylineno, "cadena sin cerrar"); }
 
 "||"                        { return OR; }
 "&&"                        { return AND; }
