@@ -88,17 +88,26 @@ Gemini como apoyo para revisar la integración entre Flex y Bison y los ajustes 
 ## Jorge Guala
 
 ### Actividades realizadas
+
 - Revisión de `ESPECIFICACION.md`, `src/minilang.y`, `src/comun.h` y `src/main.c` para validar los tokens (`ID`, `NUM`, `CAD`) y la función `copiar()`.
 - Verificación de las reglas ya existentes en `src/minilang.l` para identificadores (`{LETRA}({LETRA}|{DIGITO}|_)*`, sin `_` inicial) y números enteros/reales (`{DIGITO}+("."{DIGITO}+)?`, ambos como `NUM` y sin signo negativo).
 - Implementación de la regla léxica para cadenas válidas en una sola línea (`\"[^"\n]*\"`), devolviendo el token `CAD` y conservando las comillas mediante `yylval.texto = copiar(yytext);`.
 
 ### Archivos modificados / creados
+
 - `src/minilang.l` (modificado: se agregó la regla de cadenas válidas y se mantuvieron intactos los bloques `COMPLETAR`).
 - `pruebas/propias/e1_literales.ml` (creado).
 
 ### Pruebas ejecutadas
+
 - Compilación del proyecto base con `make -C src` para comprobar la generación de Flex/Bison y el enlazado en C.
 - Preparación de `pruebas/propias/e1_literales.ml` para la validación integral una vez integradas las ramas de palabras reservadas, operadores y cadenas sin cerrar.
 
+### Commits
+
+- `d2a4772`: Completar literales y verificar identificadores.
+- `0019ebc`: Complementación de la bitácora.
+
 ### Uso de inteligencia artificial
+
 - Se utilizó un asistente de IA (Gemini) como apoyo para: confirmar la expresión regular de cadenas válidas en Flex y comprender el flujo del compilador (Flex → Bison → AST).
