@@ -31,6 +31,60 @@ Utilicé ChatGPT como apoyo para revisar la especificación y desarrollar las pr
 Posteriormente, compilé el proyecto y comprobé
 personalmente su funcionamiento.
 
+## Ismael Heredia
+
+### Actividades realizadas
+
+- Implementación del reconocimiento de comentarios multilínea
+  mediante estados exclusivos de Flex.
+- Implementación de la detección de comentarios y cadenas sin cerrar.
+- Verificación del reconocimiento de caracteres no válidos y del
+  conteo correcto de líneas.
+- Desarrollo de cuatro pruebas propias para comprobar el
+  funcionamiento de las reglas implementadas.
+
+### Resultados
+
+Se realizó la compilación del proyecto utilizando GCC, Flex
+y Bison en Ubuntu mediante WSL.
+
+Se ejecutaron las cuatro pruebas propias,
+obteniendo los resultados esperados en cada una. En este sentido,
+se comprobó que el analizador léxico descarta correctamente
+los comentarios, detecta los errores léxicos e informa el número
+de línea correspondiente, sin interrumpir el reconocimiento
+de los caracteres que siguen.
+
+### Commits
+
+- `418e263`: Implementación de comentarios multilínea y pruebas
+  de errores léxicos.
+
+### Uso de IA
+
+ChatGPT como herramienta de apoyo para la comprensión del código y fuente secundaria de consulta.
+
+## Martín Roca
+
+### Actividades realizadas
+
+- Verificación de la integración entre el analizador léxico y el sintáctico.
+- Reconocimiento de cadenas y comentarios multilínea.
+- Ajuste mínimo para aceptar la sentencia de impresión en el analizador sintáctico.
+
+### Resultados
+
+La prueba de errores léxicos dejó de detenerse en la sentencia de impresión y reportó los dos errores esperados en las líneas 1 y 3.
+
+### Commits
+
+- `27b0fd6`: Actualización del analizador léxico.
+- `80c30e1`: Ajuste en el analizador sintáctico.
+
+### Uso de IA
+
+Gemini como apoyo para revisar la integración entre Flex y Bison y los ajustes realizados.
+
 ## Jorge Guala
 
 ### Actividades realizadas
