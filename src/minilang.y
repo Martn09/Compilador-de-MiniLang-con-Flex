@@ -1,12 +1,5 @@
-/* minilang.y · Analizador sintáctico de MiniLang (Bison). Construye el árbol sintáctico (ast.h).
-   AVANCE 1 (Semana 12): completen la gramática. Ya están hechas las declaraciones de tokens y de
-   precedencia, el programa, la declaración de variables y la suma como modelo.
-   SEMANA 15: agreguen la recuperación de errores con el token error.
-   Use @1.first_line para la línea de una construcción (la línea de su primer símbolo). */
+/* MiniLang · E2 · Grupo 2. Las listas conservan el orden del programa. */
 %{
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "comun.h"
 #include "ast.h"
 
@@ -14,8 +7,24 @@ int yylex(void);
 void yyerror(const char *s);
 Nodo *raiz = NULL;
 
-static Nodo *hoja(TipoNodo k, char *texto, int linea) { Nodo *n = nodo(k, linea); n->texto = texto; return n; }
-static Nodo *bin(char *op, Nodo *a, Nodo *b) { Nodo *n = nodo(N_BINARIO, a->linea); n->texto = op; n->a = a; n->b = b; return n; }
+static Nodo *hoja(TipoNodo k, char *texto, int linea) {
+    Nodo *n = nodo(k, linea);
+    n->texto = texto;
+    return n;
+}
+
+static Nodo *bin(char *op, Nodo *izq, Nodo *der, int linea) {
+    Nodo *n = hoja(N_BINARIO, op, linea);
+    n->a = izq;
+    n->b = der;
+    return n;
+}
+
+static Nodo *un(char *op, Nodo *valor, int linea) {
+    Nodo *n = hoja(N_UNARIO, op, linea);
+    n->a = valor;
+    return n;
+}
 %}
 
 %define parse.error verbose
@@ -30,8 +39,8 @@ static Nodo *bin(char *op, Nodo *a, Nodo *b) { Nodo *n = nodo(N_BINARIO, a->line
 %token SI SINO MIENTRAS IMPRIMIR PARA HACER SEGUN CASO OTRO PROCEDIMIENTO RETORNAR
 %token OR AND EQ NE LE GE
 
-%type <nodo> programa elementos elemento sentencias sentencia declaracion expr imprimir lista_expr
-/* COMPLETAR: agreguen aquí los no terminales que creen (asignacion, si, mientras, imprimir, bloque, …) */
+%type <nodo> programa elementos elemento sentencia declaracion expr imprimir lista_expr
+%expect 0
 
 /* precedencia de menor a mayor (como en C) */
 %left OR
@@ -51,9 +60,6 @@ elementos   : %empty                            { $$ = NULL; }
 elemento    : sentencia
             /* COMPLETAR (solo el Grupo 4): | procedimiento */
             ;
-sentencias  : %empty                            { $$ = NULL; }
-            | sentencias sentencia              { $$ = agregar($1, $2); }
-            ;
 sentencia   : declaracion
             | imprimir
             /* COMPLETAR: asignación, si (con y sin sino), mientras, imprimir y la sentencia de su extensión.
@@ -67,12 +73,29 @@ imprimir    : IMPRIMIR '(' lista_expr ')' ';'   { $$ = nodo(N_IMPRIMIR, @1.first
 lista_expr  : expr                              { $$ = $1; }
             | lista_expr ',' expr               { $$ = agregar($1, $3); }
             ;
-expr        : expr '+' expr                     { $$ = bin("+", $1, $3); }
-            /* COMPLETAR: los demás operadores binarios, ! y el menos unario (%prec UMENOS), los paréntesis,
-               los identificadores y los literales CAD y BOOL. */
-            | ID                                { $$ = nodo(N_ID, @1.first_line); $$->nombre = $1; }
-            | NUM                               { $$ = hoja(N_NUM, $1, @1.first_line); }
-            ;
+/* Cada operador conserva su propia línea, incluso en expresiones multilínea. */
+expr
+    : ID                { $$ = nodo(N_ID, @1.first_line); $$->nombre = $1; }
+    | NUM               { $$ = hoja(N_NUM, $1, @1.first_line); }
+    | CAD               { $$ = hoja(N_CAD, $1, @1.first_line); }
+    | BOOL              { $$ = hoja(N_BOOL, $1, @1.first_line); }
+    | '(' expr ')'      { $$ = $2; }
+    | '!' expr          { $$ = un("!", $2, @1.first_line); }
+    | '-' expr %prec UMENOS { $$ = un("-", $2, @1.first_line); }
+    | expr OR  expr     { $$ = bin("||", $1, $3, @2.first_line); }
+    | expr AND expr     { $$ = bin("&&", $1, $3, @2.first_line); }
+    | expr EQ  expr     { $$ = bin("==", $1, $3, @2.first_line); }
+    | expr NE  expr     { $$ = bin("!=", $1, $3, @2.first_line); }
+    | expr '<' expr     { $$ = bin("<", $1, $3, @2.first_line); }
+    | expr '>' expr     { $$ = bin(">", $1, $3, @2.first_line); }
+    | expr LE  expr     { $$ = bin("<=", $1, $3, @2.first_line); }
+    | expr GE  expr     { $$ = bin(">=", $1, $3, @2.first_line); }
+    | expr '+' expr     { $$ = bin("+", $1, $3, @2.first_line); }
+    | expr '-' expr     { $$ = bin("-", $1, $3, @2.first_line); }
+    | expr '*' expr     { $$ = bin("*", $1, $3, @2.first_line); }
+    | expr '/' expr     { $$ = bin("/", $1, $3, @2.first_line); }
+    | expr '%' expr     { $$ = bin("%", $1, $3, @2.first_line); }
+    ;
 %%
 
 void yyerror(const char *s) {
