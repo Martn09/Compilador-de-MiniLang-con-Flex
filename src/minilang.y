@@ -41,6 +41,7 @@ static Nodo *un(char *op, Nodo *valor, int linea) {
 
 %type <nodo> programa sentencias sentencia declaracion inicializador asignacion
 %type <nodo> expr imprimir lista_expr
+%type <nodo> bloque condicional alternativa ciclo
 %expect 0
 
 /* precedencia de menor a mayor (como en C) */
@@ -70,6 +71,40 @@ sentencia
     : declaracion
     | asignacion
     | imprimir
+    | bloque
+    | condicional
+    | ciclo
+    ;
+
+bloque
+    : '{' sentencias '}' {
+        $$ = nodo(N_BLOQUE, @1.first_line);
+        $$->a = $2;
+      }
+    ;
+
+condicional
+    : SI '(' expr ')' bloque alternativa {
+        $$ = nodo(N_SI, @1.first_line);
+        $$->a = $3;
+        $$->b = $5;
+        $$->c = $6;
+      }
+    ;
+
+/* En sino si, el tercer hijo apunta al siguiente condicional. */
+alternativa
+    : %empty              { $$ = NULL; }
+    | SINO bloque         { $$ = $2; }
+    | SINO condicional    { $$ = $2; }
+    ;
+
+ciclo
+    : MIENTRAS '(' expr ')' bloque {
+        $$ = nodo(N_MIENTRAS, @1.first_line);
+        $$->a = $3;
+        $$->b = $5;
+      }
     ;
 
 declaracion
