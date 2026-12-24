@@ -109,6 +109,26 @@ La prueba de errores léxicos dejó de detenerse en la sentencia de impresión y
 
 Gemini como apoyo para revisar la integración entre Flex y Bison y los ajustes realizados.
 
+### Semana 12
+
+#### Actividades realizadas
+
+- Elaboración de pruebas propias para la etapa E2: un programa válido y un programa con errores sintácticos.
+- Incorporación de la recuperación de errores por sentencia en el analizador sintáctico.
+- Integración de las partes del grupo y verificación de que la gramática no tenga conflictos.
+
+#### Resultados
+
+Las pruebas se ejecutaron correctamente y el analizador reportó cada error con su línea, sin detenerse en el primero. [Confirmen esto antes de entregar]
+
+#### Commits
+
+- `60e7fa9`: Pruebas propias de E2.
+
+#### Uso de IA
+
+ChatGPT y Claude como apoyo para entender la recuperación de errores en Bison y revisar las pruebas.
+
 ## Jorge Guala
 
 ### Actividades realizadas
