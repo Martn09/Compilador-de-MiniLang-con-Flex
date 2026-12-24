@@ -64,6 +64,30 @@ de los caracteres que siguen.
 
 ChatGPT como herramienta de apoyo para la comprensión del código y fuente secundaria de consulta.
 
+### Semana 12
+
+#### Actividades realizadas
+
+- Implementación de las reglas gramaticales correspondientes a las estructuras de control en  src/minilang.y.
+- Implementación de los condicionales si, sino y sino si, así como también la estructura repetitiva mientras.
+- Implementación del reconocimiento de bloques vacíos y anidados.
+- Construcción de los nodos correspondientes a las estructuras de control dentro del árbol sintáctico abstracto.
+- Incorporación de una prueba propia para corroborar el funcionamiento de las reglas que se realizaron. 
+
+#### Resultados
+
+Se construyeron las reglas gramaticales para las estructuras de control. En este sentido, ahora la gramática puede representar condicionales, ciclos y bloques de sentencias, también el anidamiento de estas.
+
+#### Commits
+
+- 9066f9d: Implementación de bloques, condicionales y ciclos anidados.
+- 076ce39: Incorporación de la prueba propia.
+- 29321eb: Integración de los cambios a la rama principal.
+
+#### Uso de IA
+
+Se utilizó la herramienta de ChatGPT como herramienta de apoyo para la comprensión y búsqueda de información teórica de las reglas gramaticales y la verificación del código realizado.
+
 ## Martín Roca
 
 ### Actividades realizadas
