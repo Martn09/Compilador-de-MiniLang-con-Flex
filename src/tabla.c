@@ -29,16 +29,28 @@ void ts_abrir_ambito(void) { ambitos[++nivel] = NULL; }
 void ts_cerrar_ambito(void) { nivel--; }
 
 Simbolo *ts_declarar(const char *nombre, const char *tipo, int linea) {
-    /* COMPLETAR:
-       1. Si el nombre ya está en el ámbito actual (ambitos[nivel]), devolver NULL.
-       2. Crear el símbolo con calloc; nombre_tac = el nombre si es la primera declaración de ese nombre
-          en el programa, o nombre@2, nombre@3… (use veces() y formato("%s@%d", …)).
-       3. Agregarlo al inicio de ambitos[nivel], registrarlo con registrar(s) y devolverlo. */
-    return NULL;
+    /* Solo hay redeclaración si el nombre pertenece al mismo ámbito. */
+    for (Simbolo *s = ambitos[nivel]; s; s = s->sig)
+        if (strcmp(s->nombre, nombre) == 0) return NULL;
+
+    int numero = veces(nombre) + 1;
+    Simbolo *s = calloc(1, sizeof *s);
+    if (!s) { perror("calloc"); exit(EXIT_FAILURE); }
+    s->nombre = copiar(nombre);
+    s->tipo = copiar(tipo);
+    s->nombre_tac = numero == 1 ? copiar(nombre) : formato("%s@%d", nombre, numero);
+    s->linea = linea;
+    s->nivel = nivel;
+    s->sig = ambitos[nivel];
+    ambitos[nivel] = s;
+    registrar(s);
+    return s;
 }
 
 Simbolo *ts_buscar(const char *nombre) {
-    /* COMPLETAR: buscar desde el ámbito actual hacia el global (nivel, nivel - 1, …, 0). */
+    for (int i = nivel; i >= 0; --i)
+        for (Simbolo *s = ambitos[i]; s; s = s->sig)
+            if (strcmp(s->nombre, nombre) == 0) return s;
     return NULL;
 }
 

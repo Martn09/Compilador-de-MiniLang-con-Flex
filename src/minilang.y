@@ -39,7 +39,8 @@ static Nodo *un(char *op, Nodo *valor, int linea) {
 %token SI SINO MIENTRAS IMPRIMIR PARA HACER SEGUN CASO OTRO PROCEDIMIENTO RETORNAR
 %token OR AND EQ NE LE GE
 
-%type <nodo> programa elementos elemento sentencia declaracion expr imprimir lista_expr
+%type <nodo> programa sentencias sentencia declaracion inicializador asignacion
+%type <nodo> expr imprimir lista_expr
 %expect 0
 
 /* precedencia de menor a mayor (como en C) */
@@ -52,27 +53,58 @@ static Nodo *un(char *op, Nodo *valor, int linea) {
 %precedence '!' UMENOS
 
 %%
-programa    : elementos                         { raiz = nodo(N_PROGRAMA, 1); raiz->a = $1; $$ = raiz; }
-            ;
-elementos   : %empty                            { $$ = NULL; }
-            | elementos elemento                { $$ = agregar($1, $2); }
-            ;
-elemento    : sentencia
-            /* COMPLETAR (solo el Grupo 4): | procedimiento */
-            ;
-sentencia   : declaracion
-            | imprimir
-            /* COMPLETAR: asignación, si (con y sin sino), mientras, imprimir y la sentencia de su extensión.
-               SEMANA 15: recuperación de errores, por ejemplo  | error ';' { $$ = NULL; yyerrok; } */
-            ;
-declaracion : TIPO ID ';'                       { $$ = nodo(N_DECL, @1.first_line); $$->texto = $1; $$->nombre = $2; }
-            | TIPO ID '=' expr ';'              { $$ = nodo(N_DECL, @1.first_line); $$->texto = $1; $$->nombre = $2; $$->a = $4; }
-            ;
-imprimir    : IMPRIMIR '(' lista_expr ')' ';'   { $$ = nodo(N_IMPRIMIR, @1.first_line); $$->a = $3; }
-            ;
-lista_expr  : expr                              { $$ = $1; }
-            | lista_expr ',' expr               { $$ = agregar($1, $3); }
-            ;
+programa
+    : sentencias {
+        raiz = nodo(N_PROGRAMA, $1 ? $1->linea : 1);
+        raiz->a = $1;
+        $$ = raiz;
+      }
+    ;
+
+sentencias
+    : %empty                  { $$ = NULL; }
+    | sentencias sentencia    { $$ = agregar($1, $2); }
+    ;
+
+sentencia
+    : declaracion
+    | asignacion
+    | imprimir
+    ;
+
+declaracion
+    : TIPO ID inicializador ';' {
+        $$ = hoja(N_DECL, $1, @1.first_line);
+        $$->nombre = $2;
+        $$->a = $3;
+      }
+    ;
+
+inicializador
+    : %empty    { $$ = NULL; }
+    | '=' expr  { $$ = $2; }
+    ;
+
+asignacion
+    : ID '=' expr ';' {
+        $$ = nodo(N_ASIG, @1.first_line);
+        $$->nombre = $1;
+        $$->a = $3;
+      }
+    ;
+
+imprimir
+    : IMPRIMIR '(' lista_expr ')' ';' {
+        $$ = nodo(N_IMPRIMIR, @1.first_line);
+        $$->a = $3;
+      }
+    ;
+
+lista_expr
+    : expr                  { $$ = $1; }
+    | lista_expr ',' expr   { $$ = agregar($1, $3); }
+    ;
+
 /* Cada operador conserva su propia línea, incluso en expresiones multilínea. */
 expr
     : ID                { $$ = nodo(N_ID, @1.first_line); $$->nombre = $1; }
